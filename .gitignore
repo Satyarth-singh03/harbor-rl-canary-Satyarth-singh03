@@ -1,0 +1,16 @@
+# Secrets & environments (never commit)
+.env
+.env.*
+.venv/
+venv/
+
+# Raw Harbor job logs (only curated jobs_summary/ goes to GitHub)
+jobs/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# OS files
+.DS_Store
+Thumbs.db
