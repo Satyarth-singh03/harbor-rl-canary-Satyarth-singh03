@@ -38,7 +38,7 @@ def parse_valid_amount(raw: str) -> Decimal | None:
 def reconcile(csv_path: Path) -> dict[str, float | int]:
     latest_rows: dict[str, tuple[datetime, Decimal, str]] = {}
 
-    with csv_path.open("r", encoding="utf-8", newline="") as handle:
+    with csv_path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         for row in reader:
             if any(row.get(col) is None for col in REQUIRED_COLUMNS):

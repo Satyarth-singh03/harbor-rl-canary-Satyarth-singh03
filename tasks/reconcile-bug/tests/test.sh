@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 def run_reconcile(csv_text: str):
-    with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False) as f:
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".csv", delete=False) as f:
         f.write(csv_text)
         csv_path = f.name
     try:
@@ -61,16 +61,17 @@ if passed:
         except Exception:
             passed = False
 
-# Check 3 (Bug 3 - Cross-timezone deduplication + malformed rows)
+# Check 3 (Bug 3 - UTF-8 BOM + mixed naive/offset UTC deduplication + malformed rows)
 if passed:
+    # Includes UTF-8 BOM (\ufeff)
     # tx_a: 12:00+05:30 = 06:30Z (VALID 100.00) vs 08:00-04:00 = 12:00Z (FAILED 100.00) -> 12:00Z wins (FAILED)
-    # tx_b: 10:00+02:00 = 08:00Z (FAILED 20.00) vs 09:00Z = 09:00Z (VALID 20.50) -> 09:00Z wins (VALID)
+    # tx_b: 10:00+02:00 = 08:00Z (FAILED 20.00) vs 09:00:00 naive (09:00Z, VALID 20.50) -> 09:00Z wins (VALID)
     rc, out, _ = run_reconcile(
-        "tx_id,timestamp,amount,status\n"
+        "\ufefftx_id,timestamp,amount,status\n"
         "tx_a,2026-01-15T12:00:00+05:30,100.00,VALID\n"
         "tx_a,2026-01-15T08:00:00-04:00,100.00,FAILED\n"
         "tx_b,2026-01-15T10:00:00+02:00,20.00,FAILED\n"
-        "tx_b,2026-01-15T09:00:00Z,20.50,VALID\n"
+        "tx_b,2026-01-15T09:00:00,20.50,VALID\n"
         ",2026-01-15T09:00:00Z,10.00,VALID\n"
         "tx_bad1,not-a-timestamp,10.00,VALID\n"
         "tx_bad2,2026-01-15T09:00:00Z,-5.00,VALID\n"
